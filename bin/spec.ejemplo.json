@@ -1,0 +1,43 @@
+{
+  "slug": "demo-bot",
+  "rubro": "canchas-futbol",
+
+  "identidad": {
+    "nombre": "Complejo Demo",
+    "direccion": "Av. Siempreviva 742, Buenos Aires",
+    "telefono": "11 5555-5555",
+    "email": "reservas@complejodemo.com",
+    "maps": "https://maps.google.com/?q=Av.+Siempreviva+742",
+    "sitio_url": "https://complejodemo.com"
+  },
+
+  "branding": {
+    "_comentario_logo": "Ruta del disco de quien genera, NO del sitio. Solo se usa en el panel del dueño; el generador la copia a public/assets/img/.",
+    "logo": "",
+    "color_primario": "#1b7f3b",
+    "color_secundario": "#125728"
+  },
+
+  "bot": {
+    "_comentario": "sesion_expira_minutos, dias_a_ofrecer y max_opciones tienen default en el preset. avisar_a son los teléfonos del dueño que reciben aviso de cada reserva nueva, con código de país y sin signos.",
+    "avisar_a": ["5491155555555"]
+  },
+
+  "_comentario_guion": "Opcional: pisa los textos del bot. Si se omite, se usan los del molde. Ver moldes/<rubro>/GUION.md.",
+  "guion": {},
+
+  "slot": { "intervalo_minutos": 60 },
+
+  "pago": {
+    "modo": "senia",
+    "senia_monto": 10000,
+    "precio_default": 45000
+  },
+
+  "cancelacion": { "habilitada": true, "ventana_horas": 4 },
+
+  "recursos": [
+    { "nombre": "Cancha 1 (F5)", "dias": "1,2,3,4,5,6,7", "hora_inicio": "09:00", "hora_fin": "23:00", "precio": 45000 },
+    { "nombre": "Cancha 2 (F7)", "dias": "1,2,3,4,5,6,7", "hora_inicio": "10:00", "hora_fin": "23:00", "precio": 60000 }
+  ]
+}

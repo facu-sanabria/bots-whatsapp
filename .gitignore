@@ -1,0 +1,29 @@
+# ============================================================
+#  Credenciales: NADA de esto entra al repositorio.
+#  Repositorio pensado para ser público: si un archivo tiene una
+#  contraseña, un token o un hash, va acá.
+# ============================================================
+
+# Credenciales de cada bot (DB, token de WhatsApp, App Secret, hash del panel).
+# La plantilla versionada es includes/secrets.example.php.
+secrets.php
+**/includes/secrets.php
+
+# setup.sql de un cliente: se genera con sus datos reales.
+clientes/*/setup.sql
+
+# Clientes de prueba: se regeneran con
+#   php bin/generar-cliente.php bin/spec.ejemplo.json
+# No son ventas, no van al repo.
+clientes/demo-*/
+
+# Config local de pruebas (credenciales de la base de desarrollo).
+dev-creds*.php
+*.local.php
+
+# ============================================================
+#  Artefactos
+# ============================================================
+*.log
+vendor/
+.playwright-mcp/
