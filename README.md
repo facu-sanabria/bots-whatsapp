@@ -54,6 +54,7 @@ bash tests/verify_schema.sh        # las tablas y el índice antisobreturno
 bash tests/verify_reservas.sh      # el motor: doble reserva, cancelar, email opcional
 bash tests/verify_conversacion.sh  # los guiones completos, punta a punta
 bash tests/verify_whatsapp.sh      # firma, idempotencia, parseo y payloads
+bash tests/verify_intencion.sh     # que la IA no pueda saltarse al motor
 php  -c php-local.ini tests/verify_perfil.php
 ```
 

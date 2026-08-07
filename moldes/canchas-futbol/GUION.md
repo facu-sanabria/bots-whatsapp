@@ -62,6 +62,39 @@ Decisiones que ya están tomadas y conviene no deshacer:
 - **Cancelar siempre pide confirmación**, y respeta la ventana de horas del
   negocio.
 
+## La capa de IA
+
+El bot es **híbrido**: menú por defecto, IA solo cuando el cliente escribe algo
+que el menú no cubre. Tocar un botón nunca gasta una llamada al modelo.
+
+`includes/intencion.php` recibe el mensaje libre y devuelve un JSON con la
+intención y, si los mencionó, la cancha, la fecha, la hora o el código. Con eso
+la conversación avanza hasta donde alcancen los datos: "tenés cancha mañana a
+las 3?" salta directo a la confirmación.
+
+**La regla que no se toca: la IA nunca decide disponibilidad.** Traduce lenguaje
+a parámetros y nada más. Todo lo que propone se valida antes de usarse — la
+cancha tiene que existir, la fecha no puede ser pasada, la hora tiene que ser
+una hora, y sobre todo **el horario se consulta contra el motor antes de
+ofrecérselo a nadie**. Si el modelo propone las 18:00 y las 18:00 están tomadas,
+el bot dice que se las ganaron de mano y ofrece las libres.
+
+Sin `ANTHROPIC_API_KEY` configurada la capa devuelve `null` y el bot cae al
+menú. La IA es una mejora, no un requisito: el bot funciona igual sin ella.
+
+Detalles del modelo:
+
+- `claude-haiku-4-5` — es una clasificación corta, no hace falta más.
+- Salida estructurada (`output_config.format`), así que la respuesta viene como
+  JSON válido sin pedirlo por prompt ni parsearlo a mano.
+- **Sin `effort`**: Haiku 4.5 lo rechaza. Va solo `format`.
+- HTTP directo por curl y no el SDK de PHP: el molde se despliega copiando la
+  carpeta al hosting, sin `composer install`.
+
+Los tests (`tests/verify_intencion.sh`) reemplazan el transporte por una función
+que devuelve lo que se quiera —incluida basura— y verifican que nada de eso se
+salte al motor.
+
 ## Los límites de WhatsApp
 
 No son sugerencias, son límites de la API:

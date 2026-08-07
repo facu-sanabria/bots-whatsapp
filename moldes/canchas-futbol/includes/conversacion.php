@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/reservas.php';
 require_once __DIR__ . '/guion.php';
+require_once __DIR__ . '/intencion.php';
 
 /* --------------------------------------------------------------------------
  * Constructores de respuesta
@@ -354,6 +355,76 @@ function accionCancelar(string $telefono, int $reservaId): array
 }
 
 /* --------------------------------------------------------------------------
+ * La rama de IA
+ *
+ * Se intenta sólo cuando el cliente escribió texto libre en vez de tocar una
+ * opción. Si no hay API key, o el modelo no entendió, devuelve null y el
+ * despachador sigue con el menú de siempre.
+ * ------------------------------------------------------------------------ */
+
+function intentarConIA(string $telefono, string $txt, string $paso, array $datos, ?string $nombre): ?array
+{
+    if ($txt === '') return null;
+
+    $ia = interpretarMensaje($txt, $paso);
+    if ($ia === null || $ia['intencion'] === 'otro') return null;
+
+    if ($ia['intencion'] === 'hablar_humano') {
+        limpiarSesion($telefono);
+        return [msgTexto(texto('derivar', [
+            'negocio'  => (string) cfg('identidad.nombre', ''),
+            'telefono' => (string) cfg('identidad.telefono', ''),
+        ]))];
+    }
+
+    if ($ia['intencion'] === 'consultar' || $ia['intencion'] === 'cancelar') {
+        $esCancelar = $ia['intencion'] === 'cancelar';
+        if ($ia['codigo'] !== null) {
+            return accionMostrarTurno($telefono, $ia['codigo'], $esCancelar);
+        }
+        guardarSesion($telefono, 'codigo', ['accion' => $esCancelar ? 'cancelar' : 'ver']);
+        return [msgTexto(texto('pedir_codigo'))];
+    }
+
+    /* --- reservar: se avanza hasta donde alcancen los datos --- */
+
+    if ($ia['recurso_id'] !== null) {
+        $r = getRecurso($ia['recurso_id']);
+        if ($r) {
+            $datos['recurso_id']     = (int) $r['id'];
+            $datos['recurso_nombre'] = (string) $r['nombre'];
+        }
+    }
+    if (empty($datos['recurso_id'])) {
+        return pantallaRecurso($telefono, $datos);
+    }
+
+    if ($ia['fecha'] !== null) $datos['fecha'] = $ia['fecha'];
+    if (empty($datos['fecha'])) {
+        return pantallaDia($telefono, $datos);
+    }
+
+    if ($ia['hora'] === null) {
+        return pantallaHora($telefono, $datos);
+    }
+
+    // Acá está el punto del diseño: la hora la propuso el modelo, así que se
+    // pregunta al motor si de verdad está libre antes de ofrecérsela a nadie.
+    if (!in_array($ia['hora'], getSlotsDisponibles((int) $datos['recurso_id'], (string) $datos['fecha']), true)) {
+        $r = pantallaHora($telefono, $datos);
+        array_unshift($r, msgTexto(texto('ocupado')));
+        return $r;
+    }
+
+    $datos['hora'] = $ia['hora'];
+    if ($nombre === null || $nombre === '') {
+        guardarSesion($telefono, 'nombre', $datos);
+        return [msgTexto(texto('pedir_nombre'))];
+    }
+    return pantallaConfirmar($telefono, $datos, $nombre);
+}
+
+/* --------------------------------------------------------------------------
  * El despachador
  * ------------------------------------------------------------------------ */
 
@@ -404,6 +475,10 @@ function procesarMensaje(string $telefono, array $entrada): array
                 guardarSesion($telefono, 'codigo', ['accion' => $opcionId === 'menu:cancelar' ? 'cancelar' : 'ver']);
                 return array_merge($previas, [msgTexto(texto('pedir_codigo'))]);
             }
+            if ($opcionId === '') {
+                $ia = intentarConIA($telefono, $txt, $paso, [], $nombre);
+                if ($ia !== null) return array_merge($previas, $ia);
+            }
             return array_merge($previas, [msgTexto(texto('no_entiendo')), pantallaMenu()]);
 
         case 'recurso':
@@ -416,6 +491,10 @@ function procesarMensaje(string $telefono, array $entrada): array
                     return array_merge($previas, pantallaDia($telefono, $datos));
                 }
             }
+            if ($opcionId === '') {
+                $ia = intentarConIA($telefono, $txt, $paso, $datos, $nombre);
+                if ($ia !== null) return array_merge($previas, $ia);
+            }
             return array_merge($previas, [msgTexto(texto('no_entiendo'))], pantallaRecurso($telefono, $datos));
 
         case 'dia':
@@ -425,6 +504,10 @@ function procesarMensaje(string $telefono, array $entrada): array
                     $datos['fecha'] = $fecha;
                     return array_merge($previas, pantallaHora($telefono, $datos));
                 }
+            }
+            if ($opcionId === '') {
+                $ia = intentarConIA($telefono, $txt, $paso, $datos, $nombre);
+                if ($ia !== null) return array_merge($previas, $ia);
             }
             return array_merge($previas, [msgTexto(texto('no_entiendo'))], pantallaDia($telefono, $datos));
 
@@ -442,6 +525,10 @@ function procesarMensaje(string $telefono, array $entrada): array
                     return array_merge($previas, pantallaConfirmar($telefono, $datos, $nombre));
                 }
                 return array_merge($previas, [msgTexto(texto('ocupado'))], pantallaHora($telefono, $datos));
+            }
+            if ($opcionId === '') {
+                $ia = intentarConIA($telefono, $txt, $paso, $datos, $nombre);
+                if ($ia !== null) return array_merge($previas, $ia);
             }
             return array_merge($previas, [msgTexto(texto('no_entiendo'))], pantallaHora($telefono, $datos));
 
