@@ -13,6 +13,13 @@ function perfil(): array
         $negFile = __DIR__ . '/negocio.php';
         $negocio = file_exists($negFile) ? (require $negFile) : [];
         $p = array_replace_recursive($preset, is_array($negocio) ? $negocio : []);
+
+        // Gancho para los tests: permite probar configuraciones de cliente
+        // (una seña, los teléfonos del dueño) sin escribir un negocio.php.
+        // En producción nunca está definida.
+        if (defined('PERFIL_EXTRA') && is_array(PERFIL_EXTRA)) {
+            $p = array_replace_recursive($p, PERFIL_EXTRA);
+        }
     }
     return $p;
 }
