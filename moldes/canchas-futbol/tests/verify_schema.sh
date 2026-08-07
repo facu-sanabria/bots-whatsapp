@@ -11,7 +11,7 @@ trap 'MYSQL -e "DROP DATABASE IF EXISTS \`'"$DB"'\`;" >/dev/null 2>&1 || true' E
 
 MYSQL "$DB" < "$HERE/setup.template.sql"
 
-for t in recursos reservas bloqueos bloqueos_rango configuracion_recurso bot_sesiones bot_mensajes; do
+for t in recursos reservas bloqueos bloqueos_rango configuracion_recurso bot_sesiones bot_mensajes admin_intentos; do
   if MYSQL -N -B -e "SELECT table_name FROM information_schema.tables WHERE table_schema='$DB' AND table_name='$t';" | grep -qx "$t"; then
     echo "ok: tabla $t"
   else

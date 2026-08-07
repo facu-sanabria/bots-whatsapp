@@ -89,15 +89,53 @@ function exportar(array $datos, int $nivel = 1): string
     return $out . str_repeat('    ', $nivel - 1) . ']';
 }
 
+/** Cadena aleatoria larga, para tokens que lee una máquina y nadie tipea. */
 function passwordAleatoria(): string
 {
-    // Sin caracteres ambiguos: el dueño de la cancha la va a tipear a mano.
     $abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $out = '';
     for ($i = 0; $i < 10; $i++) {
         $out .= $abc[random_int(0, strlen($abc) - 1)];
     }
     return $out;
+}
+
+/**
+ * La contraseña del panel: la tipea el dueño de la cancha, muchas veces
+ * dictada por teléfono. Sale del nombre del negocio más cuatro dígitos —
+ * "belaustegui-4821"— para que se recuerde y se dicte sin deletrear.
+ *
+ * Los cuatro dígitos no son decoración: sin ellos la contraseña se deduce del
+ * nombre del negocio, que está en Google Maps, y la URL del panel es siempre
+ * /admin.php. Con el freno de intentos del panel (5 cada 15 minutos), agotar
+ * 10.000 combinaciones lleva semanas.
+ */
+function passwordAmigable(string $nombreNegocio): string
+{
+    // Palabras que no distinguen a un negocio de otro.
+    $genericas = ['complejo', 'club', 'centro', 'cancha', 'canchas', 'futbol',
+                  'predio', 'polideportivo', 'deportivo', 'el', 'la', 'los',
+                  'las', 'de', 'del', 'y'];
+
+    $limpio = strtr(
+        mb_strtolower(trim($nombreNegocio)),
+        ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n', 'ü' => 'u']
+    );
+    $palabras = preg_split('/[^a-z0-9]+/', $limpio, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+    // La más larga y no genérica: en "Predio Don José" la que identifica al
+    // negocio es "jose", no "don"; tomar la primera daría lo segundo.
+    $propias = array_filter($palabras, fn($p) => !in_array($p, $genericas, true) && strlen($p) >= 3);
+    // Si el nombre era todo palabras genéricas ("La Cancha"), se usa la más
+    // larga igual: "cancha" se recuerda, "la" no.
+    $candidatas = $propias ?: array_filter($palabras, fn($p) => strlen($p) >= 3);
+
+    $base = 'panel';
+    foreach ($candidatas as $p) {
+        if (strlen($p) > strlen($base) || $base === 'panel') $base = $p;
+    }
+
+    return substr($base, 0, 14) . '-' . str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 }
 
 /** HH:MM de 00:00 a 23:59, más 24:00 como cierre a medianoche. */
@@ -265,7 +303,7 @@ if (file_put_contents(ruta($destino, 'setup.sql'), $sql) === false) {
 // Una sola contraseña por negocio, para el único panel de administración.
 $adminPass = (string) ($spec['admin_password'] ?? '') !== ''
     ? (string) $spec['admin_password']
-    : passwordAleatoria();
+    : passwordAmigable((string) ($spec['identidad']['nombre'] ?? $slug));
 $adminHash = password_hash($adminPass, PASSWORD_DEFAULT);
 
 $secretsFile = ruta($destino, 'includes', 'secrets.php');

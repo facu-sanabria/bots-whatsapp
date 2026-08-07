@@ -115,6 +115,16 @@ CREATE TABLE IF NOT EXISTS bot_mensajes (
   KEY bot_mensajes_recibido_idx (recibido)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Intentos fallidos de entrar al panel, por IP.
+-- La contraseña del panel es corta y memorable porque la tipea el dueño; eso
+-- solo es defendible si probarlas a mano no rinde. Va en la base y no en la
+-- sesión: una sesión se descarta borrando la cookie.
+CREATE TABLE IF NOT EXISTS admin_intentos (
+  ip        VARCHAR(45) PRIMARY KEY,
+  intentos  INT NOT NULL DEFAULT 0,
+  ultimo    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ===== RECURSOS DEL NEGOCIO: la skill armar-bot inserta acá =====
 -- (ejemplo)
 -- INSERT INTO recursos (nombre, hora_inicio, hora_fin) VALUES

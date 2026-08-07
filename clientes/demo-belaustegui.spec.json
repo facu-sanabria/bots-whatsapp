@@ -1,0 +1,41 @@
+{
+  "_comentario": "Cliente de prueba para conversar con el bot en local. Está bajo clientes/demo-*/, que el .gitignore excluye: no es una venta. Se regenera con: php bin/generar-cliente.php clientes/demo-belaustegui.spec.json --force",
+
+  "slug": "demo-belaustegui",
+  "rubro": "canchas-futbol",
+
+  "identidad": {
+    "nombre": "Complejo Belaustegui",
+    "direccion": "Dr. Luis Belaustegui 553, Villa Crespo, CABA",
+    "telefono": "15 6900 6636",
+    "email": "info@complejobelaustegui.com.ar",
+    "maps": "https://maps.google.com/?q=Dr.+Luis+Belaustegui+553,+Villa+Crespo,+CABA",
+    "sitio_url": "http://www.complejobelaustegui.com.ar"
+  },
+
+  "branding": {
+    "color_primario": "#3bd191",
+    "color_secundario": "#2aa87a"
+  },
+
+  "bot": {
+    "_comentario_avisar_a": "Teléfono que recibe el aviso de cada reserva nueva. En el simulador aparece como [aviso a ...], no se manda a ningún lado.",
+    "avisar_a": ["5491569006636"]
+  },
+
+  "slot": { "intervalo_minutos": 60 },
+
+  "pago": {
+    "modo": "senia",
+    "senia_monto": 20000,
+    "precio_default": 70000
+  },
+
+  "cancelacion": { "habilitada": true, "ventana_horas": 4 },
+
+  "recursos": [
+    { "nombre": "Cancha 1", "dias": "1,2,3,4,5,6,7", "hora_inicio": "14:00", "hora_fin": "24:00", "precio": 70000 },
+    { "nombre": "Cancha 2", "dias": "1,2,3,4,5,6,7", "hora_inicio": "14:00", "hora_fin": "24:00", "precio": 70000 },
+    { "nombre": "Cancha 3", "dias": "1,2,3,4,5,6,7", "hora_inicio": "14:00", "hora_fin": "24:00", "precio": 70000 }
+  ]
+}

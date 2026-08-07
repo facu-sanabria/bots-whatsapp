@@ -20,11 +20,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
 
     if ($accion === 'login') {
-        if (loginAdmin((string) ($_POST['password'] ?? ''))) {
+        $login = loginAdmin((string) ($_POST['password'] ?? ''));
+        if ($login['ok']) {
             header('Location: admin.php');
             exit;
         }
-        $errorMsg = 'Contraseña incorrecta.';
+        // El mensaje no distingue "contraseña incorrecta" de "usuario que no
+        // existe" —hay un solo usuario— pero sí avisa del bloqueo, porque si
+        // no el dueño que se equivocó cinco veces cree que se rompió el panel.
+        $errorMsg = $login['espera'] > 0
+            ? 'Demasiados intentos fallidos. Probá de nuevo en ' . $login['espera'] . ' minuto' . ($login['espera'] === 1 ? '' : 's') . '.'
+            : 'Contraseña incorrecta.';
     }
     elseif ($accion === 'logout') {
         cerrarSesion();
