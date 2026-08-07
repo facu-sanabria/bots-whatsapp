@@ -40,6 +40,45 @@ configurada, el bot cae al menú y sigue funcionando.
 
 Ver `moldes/canchas-futbol/GUION.md`.
 
+## Cómo probarlo
+
+Sin WhatsApp, que es como se trabaja el 90% del tiempo:
+
+```bash
+# la conversación entera por consola
+php -c moldes/<rubro>/php-local.ini bin/simular-conversacion.php clientes/<slug>
+
+# los tests (necesitan un MySQL local)
+cd moldes/<rubro>
+bash tests/verify_schema.sh        # las tablas y el índice antisobreturno
+bash tests/verify_reservas.sh      # el motor: doble reserva, cancelar, email opcional
+bash tests/verify_conversacion.sh  # los guiones completos, punta a punta
+bash tests/verify_whatsapp.sh      # firma, idempotencia, parseo y payloads
+php  -c php-local.ini tests/verify_perfil.php
+```
+
+En Windows, si el cliente `mysql` no está en el PATH:
+`MYSQL_BIN="C:/xampp/mysql/bin/mysql.exe" bash tests/...`
+
+## Conectarlo a WhatsApp
+
+1. Crear una app en [developers.facebook.com](https://developers.facebook.com)
+   y agregarle el producto **WhatsApp**. Da un **número de prueba gratis**:
+   alcanza para armar el demo y mostrárselo a un cliente sin registrar ningún
+   número real.
+2. Completar en `includes/secrets.php` del cliente: `WA_TOKEN`,
+   `WA_PHONE_NUMBER_ID` y `WA_APP_SECRET` (la "Clave secreta de la aplicación").
+   `WA_VERIFY_TOKEN` ya viene generado.
+3. Dar de alta el webhook en `https://<dominio>/webhook.php`, con ese
+   `WA_VERIFY_TOKEN`, y suscribirlo al campo **messages**.
+
+El token temporal de la consola de Meta dura 24 h: sirve para probar, no para
+dejar un cliente andando. Para eso hace falta un token permanente de usuario de
+sistema.
+
+**Sin `WA_APP_SECRET` el webhook rechaza todo**, a propósito: es lo que
+distingue un mensaje de Meta de cualquiera que haya descubierto la URL.
+
 ## Credenciales
 
 **Este repositorio es público. Ninguna credencial vive acá dentro.**
