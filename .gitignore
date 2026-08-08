@@ -17,6 +17,13 @@ clientes/*/setup.sql
 # No son ventas, no van al repo.
 clientes/demo-*/
 
+# Restos de merge y copias de respaldo. Un .orig es el archivo ANTES de
+# sanearlo, así que trae los datos que el saneo iba a sacar.
+*.orig
+*.rej
+*.bak
+*~
+
 # Config local de pruebas (credenciales de la base de desarrollo).
 dev-creds*.php
 *.local.php
